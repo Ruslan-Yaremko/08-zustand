@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Roboto } from 'next/font/google';
 import './globals.css';
+import QueryProvider from "@/components/QueryProvider/QueryProvider";
 
 const roboto = Roboto({
   weight: ['400', '500', '700'],
@@ -33,8 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={roboto.variable}>{children}</body>
+    <html lang="uk">
+      <body>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }
