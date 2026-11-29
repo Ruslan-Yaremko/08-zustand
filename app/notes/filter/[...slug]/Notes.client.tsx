@@ -3,6 +3,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 import { fetchNotes } from "@/lib/api";
 import type { FetchNotesResponse } from "@/types/api";
@@ -10,8 +11,6 @@ import type { FetchNotesResponse } from "@/types/api";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import NoteList from "@/components/NoteList/NoteList";
-import Modal from "@/components/Modal/Modal";
-import NoteForm from "@/components/NoteForm/NoteForm";
 
 interface NotesClientProps {
   tag: string;
@@ -21,9 +20,8 @@ export default function NotesClient({ tag }: NotesClientProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Обробка пошуку та негайне скидання сторінки
+  // Обробка пошуку
   const handleSearch = (value: string) => {
     setSearchQuery(value);
     setCurrentPage(1);
@@ -39,35 +37,22 @@ export default function NotesClient({ tag }: NotesClientProps) {
   }, [searchQuery]);
 
   // Отримання нотаток
-  const {
-    data,
-    isLoading,
-    isError,
-  } = useQuery<FetchNotesResponse>({
-    queryKey: [
-      "notes",
-      currentPage,
-      debouncedQuery,
-      tag,
-    ],
-    queryFn: () =>
-      fetchNotes({
-        page: currentPage,
-        perPage: 12,
-        search: debouncedQuery,
-        tag: tag === "all" ? undefined : tag,
-      }),
-  });
-
-  // Відкриття модального вікна
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-  };
-
-  // Закриття модального вікна
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
+  const { data, isLoading, isError } =
+    useQuery<FetchNotesResponse>({
+      queryKey: [
+        "notes",
+        currentPage,
+        debouncedQuery,
+        tag,
+      ],
+      queryFn: () =>
+        fetchNotes({
+          page: currentPage,
+          perPage: 12,
+          search: debouncedQuery,
+          tag: tag === "all" ? undefined : tag,
+        }),
+    });
 
   if (isLoading) {
     return <p>Loading notes...</p>;
@@ -89,13 +74,10 @@ export default function NotesClient({ tag }: NotesClientProps) {
         onSearch={handleSearch}
       />
 
-      {/* Кнопка створення нотатки */}
-      <button
-        type="button"
-        onClick={handleOpenModal}
-      >
-        Create note
-      </button>
+      {/* Створення нотатки */}
+      <Link href="/notes/action/create">
+        Create note +
+      </Link>
 
       {/* Список нотаток */}
       {data?.notes && data.notes.length > 0 && (
@@ -114,13 +96,6 @@ export default function NotesClient({ tag }: NotesClientProps) {
           totalPages={data.totalPages}
           onPageChange={setCurrentPage}
         />
-      )}
-
-      {/* Модальне вікно */}
-      {isModalOpen && (
-        <Modal onClose={handleCloseModal}>
-          <NoteForm onClose={handleCloseModal} />
-        </Modal>
       )}
     </div>
   );

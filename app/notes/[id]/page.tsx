@@ -1,27 +1,20 @@
-
 import type { Metadata } from "next";
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
+import { fetchNoteById } from "@/lib/api/note";
 
-import { fetchNoteById } from "@/lib/api";
-import NoteDetails from "@/components/NoteDetails/NoteDetails.client";
-
-interface NotePageProps {
-  params: Promise<{ id: string }>;
-}
+type Props = {
+  params: Promise<{
+    id: string;
+  }>;
+};
 
 export async function generateMetadata({
   params,
-}: NotePageProps): Promise<Metadata> {
+}: Props): Promise<Metadata> {
   const { id } = await params;
   const note = await fetchNoteById(id);
 
   const title = `${note.title} | NoteHub`;
-  const description =
-    note.content.slice(0, 160) || "View your note in NoteHub.";
+  const description = note.content.slice(0, 160);
 
   return {
     title,
@@ -35,25 +28,21 @@ export async function generateMetadata({
           url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
           width: 1200,
           height: 630,
-          alt: "NoteHub",
+          alt: note.title,
         },
       ],
     },
   };
 }
 
-export default async function NotePage({ params }: NotePageProps) {
+export default async function NoteDetails({ params }: Props) {
   const { id } = await params;
-  const queryClient = new QueryClient();
-
-  await queryClient.prefetchQuery({
-    queryKey: ["note", id],
-    queryFn: () => fetchNoteById(id),
-  });
+  const note = await fetchNoteById(id);
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <NoteDetails id={id} />
-    </HydrationBoundary>
+    <main>
+      <h1>{note.title}</h1>
+      <p>{note.content}</p>
+    </main>
   );
 }

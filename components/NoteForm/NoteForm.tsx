@@ -43,18 +43,25 @@ export default function NoteForm() {
   ) => {
     const { name, value } = event.target;
 
-    setDraft({ [name]: value });
-
-    if (name === "title" || name === "content" || name === "tag") {
-      setErrors((previous) => ({ ...previous, [name]: "" }));
+    if (name === "title") {
+      setDraft({ title: value });
     }
+
+    if (name === "content") {
+      setDraft({ content: value });
+    }
+
+    if (name === "tag") {
+      setDraft({ tag: value });
+    }
+
+    setErrors((previous) => ({
+      ...previous,
+      [name]: "",
+    }));
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-
+  const handleSubmit = async (formData: FormData) => {
     const values: NoteFormValues = {
       title: String(formData.get("title") ?? "").trim(),
       content: String(formData.get("content") ?? "").trim(),
@@ -95,19 +102,25 @@ export default function NoteForm() {
       return;
     }
 
-    mutation.mutate(values);
+    try {
+      await mutation.mutateAsync(values);
+    } catch {
+      // Error is displayed below the form.
+    }
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} action={handleSubmit}>
       <h2>Create a note</h2>
 
       <input
         type="text"
         name="title"
         placeholder="Note title"
-        value={draft.title}
+        defaultValue={draft.title}
         onChange={handleChange}
+        minLength={3}
+        required
       />
       {errors.title && <p>{errors.title}</p>}
 
@@ -115,14 +128,15 @@ export default function NoteForm() {
         name="content"
         placeholder="Note content"
         rows={4}
-        value={draft.content}
+        defaultValue={draft.content}
         onChange={handleChange}
+        maxLength={500}
       />
       {errors.content && <p>{errors.content}</p>}
 
       <select
         name="tag"
-        value={draft.tag}
+        defaultValue={draft.tag}
         onChange={handleChange}
       >
         <option value="Todo">Todo</option>

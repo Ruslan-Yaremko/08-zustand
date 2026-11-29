@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { deleteNote, fetchNotes } from "@/lib/api";
 import type { Note } from "@/types/note";
 import styles from "./Notes.module.css";
@@ -18,11 +22,12 @@ export default function Notes({ tag }: NotesProps) {
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["notes", page, search, tag],
-    queryFn: () => fetchNotes({
-      page,
-      search,
-      tag: tag === "all" ? undefined : tag,
-    }),
+    queryFn: () =>
+      fetchNotes({
+        page,
+        search,
+        tag: tag === "all" ? undefined : tag,
+      }),
   });
 
   const deleteMutation = useMutation({
@@ -32,8 +37,13 @@ export default function Notes({ tag }: NotesProps) {
     },
   });
 
-  if (isLoading) return <p className={styles.message}>Loading notes...</p>;
-  if (isError) return <p className={styles.message}>Something went wrong.</p>;
+  if (isLoading) {
+    return <p className={styles.message}>Loading notes...</p>;
+  }
+
+  if (isError) {
+    return <p className={styles.message}>Something went wrong.</p>;
+  }
 
   const notes: Note[] = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 1;
@@ -42,6 +52,10 @@ export default function Notes({ tag }: NotesProps) {
     <section className={styles.container}>
       <div className={styles.top}>
         <h1>My notes</h1>
+
+        <Link href="/notes/action/create">
+          Create note +
+        </Link>
 
         <input
           className={styles.search}
@@ -61,7 +75,10 @@ export default function Notes({ tag }: NotesProps) {
         <ul className={styles.list}>
           {notes.map((note) => (
             <li key={note.id} className={styles.card}>
-              <Link href={`/notes/${note.id}`} className={styles.noteLink}>
+              <Link
+                href={`/notes/${note.id}`}
+                className={styles.noteLink}
+              >
                 <h2>{note.title}</h2>
                 <p>{note.content}</p>
                 <span>{note.tag}</span>
@@ -81,7 +98,9 @@ export default function Notes({ tag }: NotesProps) {
 
       <div className={styles.pagination}>
         <button
-          onClick={() => setPage((current) => Math.max(1, current - 1))}
+          onClick={() =>
+            setPage((current) => Math.max(1, current - 1))
+          }
           disabled={page <= 1}
         >
           Previous
